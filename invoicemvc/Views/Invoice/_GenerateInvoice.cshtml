@@ -1,0 +1,87 @@
+﻿@model IEnumerable<invoicemvc.Models.product>
+
+@{
+    Layout = null;
+}
+
+
+<table class="table">
+    <tr>
+        <th>
+            @Html.DisplayNameFor(model => model.name)
+        </th>
+        <th>
+            Quantity
+        </th>
+        <th>
+            Rate
+        </th>
+        <th>
+            Total
+        </th>
+    </tr>
+   
+    @{ int count = 0; }
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.name)
+            </td>
+            <td>
+               <input type="number" id="qt_@count" onchange="qty()" class="quantity"/>
+            </td>
+            <td>
+                <input type="number" id="rt_@count" value="@item.rates" readonly="readonly" />
+            </td>
+            <td>
+                <input type="number" readonly="readonly" id="tt_@count" />
+            </td>
+        </tr>
+        count++;
+    }
+
+</table>
+<div>
+    <h4>GrandTotal</h4>
+    <input type="number" readonly="readonly" id="gt"/>
+</div>
+<script>
+    function qty()
+    {
+     
+        var count = $(".quantity").length;
+
+        var tt = 0;
+        for (i = 0; i < count; i++)
+        {
+            var qty = parseInt($('#qt_'+i).val());
+            var rate = parseInt($('#rt_' + i).val());
+
+          
+            //var total = parseInt(qty) * parseInt(rate);
+
+            var total = parseInt($('#qt_' + i).val()) * parseInt($('#rt_' + i).val());
+
+            var tto = qty * rate;
+            $('#tt_' + i).val(tto);
+            var finaltotal = total + tt;
+
+            tt = finaltotal;
+           
+        }
+
+        $('#gt').val(finaltotal);
+
+    }
+ </script>
+
+
+@*<script>
+    $(document).ready(function () {
+        $('#myModal').show();
+        //$('#tbl').DataTable();
+
+    });
+</script>*@

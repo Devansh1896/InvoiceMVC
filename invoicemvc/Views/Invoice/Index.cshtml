@@ -1,0 +1,153 @@
+﻿@model IEnumerable<invoicemvc.Models.party>
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>Index</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - My ASP.NET Application</title>
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/v/dt/dt-1.11.2/datatables.min.css" />
+
+    <script type="text/javascript" src="https://cdn.datatables.net/v/dt/dt-1.11.2/datatables.min.js"></script>
+</head>
+<body>
+    <div class="navbar navbar-inverse navbar-fixed-top">
+        <div class="container">
+            <div class="navbar-header">
+                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+                @Html.ActionLink("Application name", "Index", "Home", new { area = "" }, new { @class = "navbar-brand" })
+            </div>
+            <div class="navbar-collapse collapse">
+                <ul class="nav navbar-nav">
+                    <li>@Html.ActionLink("Home", "Index", "Home")</li>
+                    <li>@Html.ActionLink("About", "About", "Home")</li>
+                    <li>@Html.ActionLink("Contact", "Contact", "Home")</li>
+                    <li>@Html.ActionLink("Party", "Index", "Party")</li>
+                    <li>@Html.ActionLink("Product", "Index", "Products")</li>
+                    <li>@Html.ActionLink("Invoice", "Index", "Invoice")</li>
+
+                </ul>
+            </div>
+        </div>
+    </div>
+    <h3>Invoice</h3>
+    <table class="table" id="invtbl">
+        <thead class="thead-dark">
+
+            <tr>
+                <th>
+                    Partyname
+                </th>
+                <th>
+                    Action
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.partyname)
+                    </td>
+                    <td>
+                        <a class="inv btn btn-success" data-target="#myModal" data-toggle="modal" onclick="ptid(@item.partyid)">Generate Invoice</a>
+                    </td>
+
+
+                </tr>
+            }
+        </tbody>
+
+    </table>
+    <div class="container">
+        <div class="modal fade" id="myModal" role="dialog">
+            <div class="modal-dialog">
+
+                <div class="modal-content modal-lg">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                        <h4 class="modal-title">Invoice</h4>
+                    </div>
+                    <div><input type="text" hidden="hidden" id="ptid" /></div>
+                    <div class="modal-body">
+
+
+                    </div>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;  <a class="assign btn btn-danger" onclick="sbmt()">Add Invoice</a>
+                    <br />
+                    <div class="modal-footer">
+                        <br />
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</body>
+            
+</html>
+<script>
+    $(document).ready(function () {
+        $('#invtbl').DataTable();
+
+    });
+    function ptid(prtid)
+    {
+      //var selectedValues = $('#selectproduct').val();
+        //  var pid = $("#ptid").val();
+        //var partyid = prtid;
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("GenerateInvoice","Invoice")',
+            data: { partyid : prtid  },
+            success: function (data) {
+               // alert("done");
+                
+                $(".modal-body").html(data);
+            }
+        });
+    }
+
+    function sbmt()
+    {
+        var s = $('#gt').val();
+
+         $.ajax({
+            type: "POST",
+             url: '@Url.Action("AddInvoice","Invoice")',
+             data: { invoiceamount: s },
+            success: function (data) {
+               // alert("done");
+                swal({
+                    title: "Invoice Added!",
+                    text: "Successfully",
+                    icon: "success",
+                }).then((result) => {
+
+                    location.reload();
+                });
+            }
+        });
+    }
+
+</script>

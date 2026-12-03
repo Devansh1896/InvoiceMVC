@@ -1,0 +1,266 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+      <Schema Namespace="invoicemvc.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="invoice">
+          <Key>
+            <PropertyRef Name="invoiceid" />
+          </Key>
+          <Property Name="invoiceid" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="invoiceamount" Type="bigint" />
+        </EntityType>
+        <EntityType Name="mapping">
+          <Key>
+            <PropertyRef Name="mappingid" />
+          </Key>
+          <Property Name="mappingid" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="prtid" Type="bigint" />
+          <Property Name="prdid" Type="bigint" />
+        </EntityType>
+        <EntityType Name="party">
+          <Key>
+            <PropertyRef Name="partyid" />
+          </Key>
+          <Property Name="partyid" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="partyname" Type="text" Nullable="false" />
+          <Property Name="mobileno" Type="bigint" Nullable="false" />
+          <Property Name="address" Type="text" Nullable="false" />
+          <Property Name="email" Type="text" Nullable="false" />
+        </EntityType>
+        <EntityType Name="product">
+          <Key>
+            <PropertyRef Name="productid" />
+          </Key>
+          <Property Name="productid" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="name" Type="text" />
+          <Property Name="description" Type="text" />
+          <Property Name="rates" Type="bigint" />
+        </EntityType>
+        <Association Name="FK_mapping_prdid_product_productid">
+          <End Role="product" Type="Self.product" Multiplicity="0..1" />
+          <End Role="mapping" Type="Self.mapping" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="product">
+              <PropertyRef Name="productid" />
+            </Principal>
+            <Dependent Role="mapping">
+              <PropertyRef Name="prdid" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_mapping_prtid_party_partyid">
+          <End Role="party" Type="Self.party" Multiplicity="0..1" />
+          <End Role="mapping" Type="Self.mapping" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="party">
+              <PropertyRef Name="partyid" />
+            </Principal>
+            <Dependent Role="mapping">
+              <PropertyRef Name="prtid" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Function Name="GetParty" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
+        <Function Name="GetProduct" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
+        <EntityContainer Name="invoicemvcStoreContainer">
+          <EntitySet Name="invoice" EntityType="Self.invoice" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="mapping" EntityType="Self.mapping" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="party" EntityType="Self.party" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="product" EntityType="Self.product" Schema="dbo" store:Type="Tables" />
+          <AssociationSet Name="FK_mapping_prdid_product_productid" Association="Self.FK_mapping_prdid_product_productid">
+            <End Role="product" EntitySet="product" />
+            <End Role="mapping" EntitySet="mapping" />
+          </AssociationSet>
+          <AssociationSet Name="FK_mapping_prtid_party_partyid" Association="Self.FK_mapping_prtid_party_partyid">
+            <End Role="party" EntitySet="party" />
+            <End Role="mapping" EntitySet="mapping" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema>
+    </edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="invoicemvc" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="invoice">
+          <Key>
+            <PropertyRef Name="invoiceid" />
+          </Key>
+          <Property Name="invoiceid" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="invoiceamount" Type="Int64" />
+        </EntityType>
+        <EntityType Name="mapping">
+          <Key>
+            <PropertyRef Name="mappingid" />
+          </Key>
+          <Property Name="mappingid" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="prtid" Type="Int64" />
+          <Property Name="prdid" Type="Int64" />
+          <NavigationProperty Name="product" Relationship="Self.FK_mapping_prdid_product_productid" FromRole="mapping" ToRole="product" />
+          <NavigationProperty Name="party" Relationship="Self.FK_mapping_prtid_party_partyid" FromRole="mapping" ToRole="party" />
+        </EntityType>
+        <EntityType Name="party">
+          <Key>
+            <PropertyRef Name="partyid" />
+          </Key>
+          <Property Name="partyid" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="partyname" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="mobileno" Type="Int64" Nullable="false" />
+          <Property Name="address" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="email" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" Nullable="false" />
+          <NavigationProperty Name="mappings" Relationship="Self.FK_mapping_prtid_party_partyid" FromRole="party" ToRole="mapping" />
+        </EntityType>
+        <EntityType Name="product">
+          <Key>
+            <PropertyRef Name="productid" />
+          </Key>
+          <Property Name="productid" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="description" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="rates" Type="Int64" />
+          <NavigationProperty Name="mappings" Relationship="Self.FK_mapping_prdid_product_productid" FromRole="product" ToRole="mapping" />
+        </EntityType>
+        <Association Name="FK_mapping_prdid_product_productid">
+          <End Role="product" Type="Self.product" Multiplicity="0..1" />
+          <End Role="mapping" Type="Self.mapping" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="product">
+              <PropertyRef Name="productid" />
+            </Principal>
+            <Dependent Role="mapping">
+              <PropertyRef Name="prdid" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_mapping_prtid_party_partyid">
+          <End Role="party" Type="Self.party" Multiplicity="0..1" />
+          <End Role="mapping" Type="Self.mapping" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="party">
+              <PropertyRef Name="partyid" />
+            </Principal>
+            <Dependent Role="mapping">
+              <PropertyRef Name="prtid" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="demoEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="invoices" EntityType="Self.invoice" />
+          <EntitySet Name="mappings" EntityType="Self.mapping" />
+          <EntitySet Name="parties" EntityType="Self.party" />
+          <EntitySet Name="products" EntityType="Self.product" />
+          <AssociationSet Name="FK_mapping_prdid_product_productid" Association="Self.FK_mapping_prdid_product_productid">
+            <End Role="product" EntitySet="products" />
+            <End Role="mapping" EntitySet="mappings" />
+          </AssociationSet>
+          <AssociationSet Name="FK_mapping_prtid_party_partyid" Association="Self.FK_mapping_prtid_party_partyid">
+            <End Role="party" EntitySet="parties" />
+            <End Role="mapping" EntitySet="mappings" />
+          </AssociationSet>
+          <FunctionImport Name="GetParty" ReturnType="Collection(invoicemvc.GetParty_Result)" />
+          <FunctionImport Name="GetProduct" ReturnType="Collection(invoicemvc.GetProduct_Result)" />
+        </EntityContainer>
+        <ComplexType Name="GetParty_Result">
+          <Property Type="Int64" Name="partyid" Nullable="false" />
+          <Property Type="String" Name="partyname" Nullable="false" MaxLength="Max" />
+          <Property Type="Int64" Name="mobileno" Nullable="false" />
+          <Property Type="String" Name="address" Nullable="false" MaxLength="Max" />
+          <Property Type="String" Name="email" Nullable="false" MaxLength="Max" />
+        </ComplexType>
+        <ComplexType Name="GetProduct_Result">
+          <Property Type="Int64" Name="productid" Nullable="false" />
+          <Property Type="String" Name="name" Nullable="true" MaxLength="Max" />
+          <Property Type="String" Name="description" Nullable="true" MaxLength="Max" />
+          <Property Type="Int64" Name="rates" Nullable="true" />
+        </ComplexType>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="invoicemvcStoreContainer" CdmEntityContainer="demoEntities">
+          <EntitySetMapping Name="invoices">
+            <EntityTypeMapping TypeName="invoicemvc.invoice">
+              <MappingFragment StoreEntitySet="invoice">
+                <ScalarProperty Name="invoiceid" ColumnName="invoiceid" />
+                <ScalarProperty Name="invoiceamount" ColumnName="invoiceamount" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="mappings">
+            <EntityTypeMapping TypeName="invoicemvc.mapping">
+              <MappingFragment StoreEntitySet="mapping">
+                <ScalarProperty Name="mappingid" ColumnName="mappingid" />
+                <ScalarProperty Name="prtid" ColumnName="prtid" />
+                <ScalarProperty Name="prdid" ColumnName="prdid" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="parties">
+            <EntityTypeMapping TypeName="invoicemvc.party">
+              <MappingFragment StoreEntitySet="party">
+                <ScalarProperty Name="partyid" ColumnName="partyid" />
+                <ScalarProperty Name="partyname" ColumnName="partyname" />
+                <ScalarProperty Name="mobileno" ColumnName="mobileno" />
+                <ScalarProperty Name="address" ColumnName="address" />
+                <ScalarProperty Name="email" ColumnName="email" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="products">
+            <EntityTypeMapping TypeName="invoicemvc.product">
+              <MappingFragment StoreEntitySet="product">
+                <ScalarProperty Name="productid" ColumnName="productid" />
+                <ScalarProperty Name="name" ColumnName="name" />
+                <ScalarProperty Name="description" ColumnName="description" />
+                <ScalarProperty Name="rates" ColumnName="rates" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <FunctionImportMapping FunctionImportName="GetParty" FunctionName="invoicemvc.Store.GetParty">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="invoicemvc.GetParty_Result">
+                <ScalarProperty Name="partyid" ColumnName="partyid" />
+                <ScalarProperty Name="partyname" ColumnName="partyname" />
+                <ScalarProperty Name="mobileno" ColumnName="mobileno" />
+                <ScalarProperty Name="address" ColumnName="address" />
+                <ScalarProperty Name="email" ColumnName="email" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="GetProduct" FunctionName="invoicemvc.Store.GetProduct">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="invoicemvc.GetProduct_Result">
+                <ScalarProperty Name="productid" ColumnName="productid" />
+                <ScalarProperty Name="name" ColumnName="name" />
+                <ScalarProperty Name="description" ColumnName="description" />
+                <ScalarProperty Name="rates" ColumnName="rates" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="true" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="None" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>

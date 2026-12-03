@@ -1,0 +1,223 @@
+﻿@model dynamic
+
+@{
+    Layout = null;
+}
+
+<span>
+    <a href="/party/AddParty" class="btn btn-success">Add New Party</a>
+</span>
+
+<br />
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>Index</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - My ASP.NET Application</title>
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+    <link rel="stylesheet" href="~/Content/vanillaSelectBox.css">
+    <script src="~/Scripts/vanillaSelectBox.js"></script>
+
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/v/dt/dt-1.11.2/datatables.min.css" />
+
+    <script type="text/javascript" src="https://cdn.datatables.net/v/dt/dt-1.11.2/datatables.min.js"></script>
+
+
+</head>
+<body>
+    <div class="navbar navbar-inverse navbar-fixed-top">
+        <div class="container">
+            <div class="navbar-header">
+                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+                @Html.ActionLink("Application name", "Index", "Home", new { area = "" }, new { @class = "navbar-brand" })
+            </div>
+            <div class="navbar-collapse collapse">
+                <ul class="nav navbar-nav">
+                    <li>@Html.ActionLink("Home", "Index", "Home")</li>
+                    <li>@Html.ActionLink("About", "About", "Home")</li>
+                    <li>@Html.ActionLink("Contact", "Contact", "Home")</li>
+                    <li>@Html.ActionLink("Party", "Index", "Party")</li>
+                    <li>@Html.ActionLink("Product", "Index", "Products")</li>
+                    <li>@Html.ActionLink("Invoice", "Index", "Invoice")</li>
+
+                </ul>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
+<h3>List of All Parties</h3>
+
+<table class="table" id="tbl">
+    <thead class="thead-dark">
+        <tr>
+            <th title="a">
+                Id
+            </th>
+            <th title="a">
+                Partyname
+            </th>
+            <th title="b">
+                Address
+            </th>
+            <th title="c">
+                Mobileno
+            </th>
+            <th title="d">
+                Email
+            </th>
+            <th>
+                Action
+            </th>
+
+        </tr>
+    </thead>
+
+    <tbody>
+
+        @foreach (var item in Model.partylist)
+        {
+            <tr>
+                <td>
+                    @item.partyid
+                </td>
+                <td>
+                    @item.partyname
+                </td>
+                <td>
+                    @item.address
+                </td>
+                <td>
+                    @item.mobileno
+                </td>
+                <td>
+                    @item.email
+
+                </td>
+
+                <td>
+                    <a href="/party/AssignProduct/@item.partyid" data-id=@item.partyid data-target="#myModal" data-toggle="modal" class="assignp btn btn-primary" onclick="ptid(@item.partyid)">Assign Product</a> |
+                    @*<input type="text" hidden="hidden" id="" />*@
+
+                    <a href="/party/EditParty/@item.partyid" class="btn btn-success">Edit</a> |
+
+                    @*<a asp-action="Details" asp-route-id="@item.partyid">Details</a> |*@
+                    <a href="/party/DeleteParty/@item.partyid" class="btn btn-danger">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+
+</table>
+
+<div class="container">
+    <div class="modal fade" id="myModal" role="dialog">
+        <div class="modal-dialog">
+
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h4 class="modal-title">Assign Product</h4>
+                </div>
+                <div><input type="text" hidden="hidden" id="ptid" /></div>
+                <div class="modal-body">
+
+                    <select id="selectproduct" multiple size="3">
+                        @{
+                            foreach (var item in Model.productlist)
+                            {
+                                <option value=@item.productid>
+                                    @item.name
+                                </option>
+                            }
+                        }
+                    </select>
+
+
+                </div>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;  <a class="assign btn btn-primary">Assign</a>
+                <br />
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('#tbl').DataTable();
+
+    });
+
+    let mySelect = new vanillaSelectBox("#selectproduct", {
+        maxWidth: 1000,
+        maxHeight: 400,
+        minWidth: -1,
+        search: true,
+        placeHolder: "custom text here",
+        translations: {
+            "all": "All",
+            "items": "items"
+        },
+        stayOpen: true,
+        maxOptionWidth: 200
+      
+
+    });
+    function ptid(ptid) {
+        $("#ptid").val(ptid);
+        var pid = $("#ptid").val();
+        
+    }
+    $(".assign").click(function () {
+        var selectedValues = $('#selectproduct').val();
+        var pid = $("#ptid").val();
+
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("MultipleAjax","party")',
+            data: { "values": selectedValues, "passid": pid },
+            success: function (data) {
+                swal({
+                    title: "Product Assigned!",
+                    text: "Successfully",
+                    icon: "success",
+                }).then((result) => {
+
+                    location.reload();
+                });
+            }
+        });
+    });
+
+
+
+
+    //$(function () {
+    //    $('#selectproduct').multiselect();
+    //});
+    //function myfunction() {
+    //    var selectedValues = $('#selectproduct').val();
+    //    $.ajax({
+    //        type: "post",
+    //        url: "/partyController/MultipleAjax",
+    //        data: { "values": selectedValues }
+    //    })
+    //}
+</script>
